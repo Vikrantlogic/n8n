@@ -1,0 +1,760 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "owner": {
+          "__rl": true,
+          "value": "Arvind-Patel33",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "Uni-Profile",
+          "mode": "list",
+          "cachedResultName": "Uni-Profile",
+          "cachedResultUrl": "https://github.com/Arvind-Patel33/Uni-Profile"
+        },
+        "events": [
+          "star"
+        ],
+        "options": {}
+      },
+      "id": "4eebc848-b86e-440b-85c8-3093c231f845",
+      "name": "GitHub Push Trigger",
+      "type": "n8n-nodes-base.githubTrigger",
+      "typeVersion": 1,
+      "position": [
+        256,
+        400
+      ],
+      "webhookId": "aab8fac8-2d73-41f1-aed2-210465bc86e0",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "PmYYxse3XyvBSWRI",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "owner",
+              "value": "={{ $json.event.repository.owner.login }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "repository",
+              "value": "={{ $json.event.repository.name }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "filePath",
+              "value": "={{ $json.event.head_commit.added[0] || $json.event.head_commit.modified[0] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "branch",
+              "value": "={{ $json.event.ref.replace('refs/heads/', '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c48215a1-9529-4afc-9874-4506f616ceaa",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "file",
+        "operation": "get",
+        "owner": {
+          "__rl": true,
+          "value": "=Arvind-Patel33",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "=Uni-Profile",
+          "mode": "name"
+        },
+        "filePath": "=cobol.cbl",
+        "additionalParameters": {}
+      },
+      "id": "6a0f5872-089f-4993-85ba-2660f0471054",
+      "name": "Fetch File Content",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        400
+      ],
+      "webhookId": "927c6f21-b736-453f-94f1-3fd14455e0ac",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "PmYYxse3XyvBSWRI",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Explain the following code line by line in very simple English.\nFor each line, describe its purpose.\nThen explain the overall logic of the program.\nAvoid technical jargon.",
+        "options": {
+          "systemMessage": "You are a code explanation expert. Your task is to analyze code and explain it line by line in simple, clear English that anyone can understand. Break down complex concepts into easy-to-follow explanations."
+        }
+      },
+      "id": "1c318773-f909-40e1-8d50-f5d964cad823",
+      "name": "AI Agent - Explain Code",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        928,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "f21fc69b-2207-49d4-8bc6-0d2b71a138c4",
+      "name": "OpenAI Model - Explain",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1008,
+        624
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "0lGLFPNMF7GPjqWr",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Convert the following program logic into Python and Java.\nPreserve functionality.\nUse meaningful variable names.\nAdd comments.\nReturn Python code first, then Java code.\n\nProgram Logic:\n<English explanation here>",
+        "options": {
+          "systemMessage": "You are a prompt engineering expert specializing in code conversion tasks. Your role is to create detailed, comprehensive prompts that guide AI models to convert code between programming languages while following best practices and idiomatic patterns for each target language."
+        }
+      },
+      "id": "e4b753d0-c02c-4f23-9579-ad147f1e4f51",
+      "name": "AI Agent - Generate Prompt",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1280,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "0dd6ccc1-86f5-49a9-9134-4338bd6d1f60",
+      "name": "OpenAI Model - Prompt",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1360,
+        624
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "0lGLFPNMF7GPjqWr",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert software developer.\n\nConvert the following program logic into clean, working Python and Java code.\n\nRequirements:\n- Preserve the exact behavior of the original program\n- Use meaningful and descriptive variable and function names\n- Add clear comments for each major step\n- Follow best coding practices\n- Handle basic input validation and errors\n- Do NOT change the program logic\n\nOutput Format:\n\n### Python Code\n<python code here>\n\n### Java Code\n<java code here>\n\nHere is the program logic:\n\n{{ $json[\"prompt\"] }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an expert programmer proficient in multiple programming languages. Your task is to convert code logic from one language to Python and Java, following best practices, proper syntax, and idiomatic patterns for each language. Return your response as structured JSON with python_code and java_code fields."
+        }
+      },
+      "id": "2e2074b1-a35a-48ac-b7aa-d1094758c617",
+      "name": "AI Agent - Claude Convert",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1632,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\"type\": \"object\", \"properties\": {\"python_code\": {\"type\": \"string\", \"description\": \"The converted Python code\"}, \"java_code\": {\"type\": \"string\", \"description\": \"The converted Java code\"}}, \"required\": [\"python_code\", \"java_code\"]}"
+      },
+      "id": "3eb11439-7f85-4b15-8b8b-9cc063c83ce4",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1776,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b7468d6f-dbf5-4ede-a186-9ac1f52de41f",
+              "name": "output.python_code",
+              "value": "={{ $json.output.python_code }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ab9dd734-809b-46cb-a185-39162d248762",
+      "name": "Prepare Python File",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1984,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "305ba42a-198b-4ca3-8dfd-5047e1cc862a",
+              "name": "output.java_code",
+              "value": "={{ $json.output.java_code }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ab05942f-80dd-4528-a2f4-04da512f044f",
+      "name": "Prepare Java File",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1984,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1600,
+        640
+      ],
+      "id": "53cb88c5-81e3-4134-ae74-1be870f65255",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "0lGLFPNMF7GPjqWr",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "createFromText",
+        "content": "={{ $json.output.java_code }}",
+        "name": "Java code",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2192,
+        496
+      ],
+      "id": "1d5d7bfc-27cc-46cb-8d7e-0936a6e5a3b2",
+      "name": "Create file from text1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "xGVHGfUoXoIVXRSf",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "createFromText",
+        "content": "={{ $json.output.python_code }}",
+        "name": "Python code",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2192,
+        304
+      ],
+      "id": "e717fb08-e67c-4323-9ffc-b6ccf2707f5c",
+      "name": "Create file from text",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "xGVHGfUoXoIVXRSf",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "GitHub Push Trigger": [
+      {
+        "json": {
+          "body": {
+            "action": "created",
+            "starred_at": "2026-02-05T22:24:49Z",
+            "repository": {
+              "id": 1098263498,
+              "node_id": "R_kgDOQXYryg",
+              "name": "Uni-Profile",
+              "full_name": "Arvind-Patel33/Uni-Profile",
+              "private": false,
+              "owner": {
+                "login": "Arvind-Patel33",
+                "id": 238721693,
+                "node_id": "U_kgDODjqanQ",
+                "avatar_url": "https://avatars.githubusercontent.com/u/238721693?v=4",
+                "gravatar_id": "",
+                "url": "https://api.github.com/users/Arvind-Patel33",
+                "html_url": "https://github.com/Arvind-Patel33",
+                "followers_url": "https://api.github.com/users/Arvind-Patel33/followers",
+                "following_url": "https://api.github.com/users/Arvind-Patel33/following{/other_user}",
+                "gists_url": "https://api.github.com/users/Arvind-Patel33/gists{/gist_id}",
+                "starred_url": "https://api.github.com/users/Arvind-Patel33/starred{/owner}{/repo}",
+                "subscriptions_url": "https://api.github.com/users/Arvind-Patel33/subscriptions",
+                "organizations_url": "https://api.github.com/users/Arvind-Patel33/orgs",
+                "repos_url": "https://api.github.com/users/Arvind-Patel33/repos",
+                "events_url": "https://api.github.com/users/Arvind-Patel33/events{/privacy}",
+                "received_events_url": "https://api.github.com/users/Arvind-Patel33/received_events",
+                "type": "User",
+                "user_view_type": "public",
+                "site_admin": false
+              },
+              "html_url": "https://github.com/Arvind-Patel33/Uni-Profile",
+              "description": null,
+              "fork": false,
+              "url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile",
+              "forks_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/forks",
+              "keys_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/keys{/key_id}",
+              "collaborators_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/collaborators{/collaborator}",
+              "teams_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/teams",
+              "hooks_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/hooks",
+              "issue_events_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/issues/events{/number}",
+              "events_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/events",
+              "assignees_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/assignees{/user}",
+              "branches_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/branches{/branch}",
+              "tags_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/tags",
+              "blobs_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/git/blobs{/sha}",
+              "git_tags_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/git/tags{/sha}",
+              "git_refs_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/git/refs{/sha}",
+              "trees_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/git/trees{/sha}",
+              "statuses_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/statuses/{sha}",
+              "languages_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/languages",
+              "stargazers_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/stargazers",
+              "contributors_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/contributors",
+              "subscribers_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/subscribers",
+              "subscription_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/subscription",
+              "commits_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/commits{/sha}",
+              "git_commits_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/git/commits{/sha}",
+              "comments_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/comments{/number}",
+              "issue_comment_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/issues/comments{/number}",
+              "contents_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/contents/{+path}",
+              "compare_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/compare/{base}...{head}",
+              "merges_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/merges",
+              "archive_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/{archive_format}{/ref}",
+              "downloads_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/downloads",
+              "issues_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/issues{/number}",
+              "pulls_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/pulls{/number}",
+              "milestones_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/milestones{/number}",
+              "notifications_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/notifications{?since,all,participating}",
+              "labels_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/labels{/name}",
+              "releases_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/releases{/id}",
+              "deployments_url": "https://api.github.com/repos/Arvind-Patel33/Uni-Profile/deployments",
+              "created_at": "2025-11-17T13:20:26Z",
+              "updated_at": "2026-02-05T22:24:49Z",
+              "pushed_at": "2026-02-05T22:23:24Z",
+              "git_url": "git://github.com/Arvind-Patel33/Uni-Profile.git",
+              "ssh_url": "git@github.com:Arvind-Patel33/Uni-Profile.git",
+              "clone_url": "https://github.com/Arvind-Patel33/Uni-Profile.git",
+              "svn_url": "https://github.com/Arvind-Patel33/Uni-Profile",
+              "homepage": null,
+              "size": 6,
+              "stargazers_count": 1,
+              "watchers_count": 1,
+              "language": "COBOL",
+              "has_issues": true,
+              "has_projects": true,
+              "has_downloads": true,
+              "has_wiki": true,
+              "has_pages": false,
+              "has_discussions": false,
+              "forks_count": 0,
+              "mirror_url": null,
+              "archived": false,
+              "disabled": false,
+              "open_issues_count": 0,
+              "license": null,
+              "allow_forking": true,
+              "is_template": false,
+              "web_commit_signoff_required": false,
+              "topics": [],
+              "visibility": "public",
+              "forks": 0,
+              "open_issues": 0,
+              "watchers": 1,
+              "default_branch": "main"
+            },
+            "sender": {
+              "login": "Arvind-Patel33",
+              "id": 238721693,
+              "node_id": "U_kgDODjqanQ",
+              "avatar_url": "https://avatars.githubusercontent.com/u/238721693?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/Arvind-Patel33",
+              "html_url": "https://github.com/Arvind-Patel33",
+              "followers_url": "https://api.github.com/users/Arvind-Patel33/followers",
+              "following_url": "https://api.github.com/users/Arvind-Patel33/following{/other_user}",
+              "gists_url": "https://api.github.com/users/Arvind-Patel33/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/Arvind-Patel33/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/Arvind-Patel33/subscriptions",
+              "organizations_url": "https://api.github.com/users/Arvind-Patel33/orgs",
+              "repos_url": "https://api.github.com/users/Arvind-Patel33/repos",
+              "events_url": "https://api.github.com/users/Arvind-Patel33/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/Arvind-Patel33/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            }
+          },
+          "headers": {
+            "host": "arvind7790.app.n8n.cloud",
+            "user-agent": "GitHub-Hookshot/bd98391",
+            "content-length": "6377",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "140.82.115.249",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "9c95d1f9e7d5e5f3-IAD",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "x-forwarded-for": "140.82.115.249, 172.71.190.47",
+            "x-forwarded-host": "arvind7790.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-53-77dd8844d7-fllxn",
+            "x-github-delivery": "7bdf87a0-02e1-11f1-86eb-2b7641c98ba0",
+            "x-github-event": "star",
+            "x-github-hook-id": "594945147",
+            "x-github-hook-installation-target-id": "1098263498",
+            "x-github-hook-installation-target-type": "repository",
+            "x-hub-signature": "sha1=819a26b3140037db0388d6d41c4dc8603883d3a0",
+            "x-hub-signature-256": "sha256=0f3cd6cc0fe23371ffa11eb9d0f4dc84d658078e48eb0716d117b41540928cf7",
+            "x-is-trusted": "yes",
+            "x-real-ip": "140.82.115.249"
+          },
+          "query": {}
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Workflow Configuration": [
+      {
+        "json": {
+          "owner": null,
+          "repository": null,
+          "filePath": null,
+          "branch": null
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "AI Agent - Explain Code": [
+      {
+        "json": {
+          "output": "I'll go through the file line by line. For each line I show the code text and then a very simple explanation of what that line does.\n\n1. IDENTIFICATION DIVISION.\n- Marks the start of the program's identification area. It names the program and says what program this file is.\n\n2. PROGRAM-ID. FUTUREVAL.\n- Gives the program a name: FUTUREVAL. This is the program's identifier.\n\n3.\n- (Blank line — no action. Just for readability.)\n\n4. DATA DIVISION.\n- Begins the section where the program lists the data it will use.\n\n5. WORKING-STORAGE SECTION.\n- Starts the area for variables that the program will keep and use while it runs.\n\n6.     01 WS-PRINCIPAL-IN        PIC 9(7)V99.\n- Declares a variable called WS-PRINCIPAL-IN that will hold the principal amount entered by the user. The picture (PIC) says it can have up to 7 digits before the decimal and 2 digits after the decimal (example: 10000.00).\n\n7.     01 WS-RATE-IN             PIC 9(2)V999.\n- Declares WS-RATE-IN to hold the interest rate the user types. The format allows up to 2 digits before the decimal and 3 after (example: 5.250 for 5.25%).\n\n8.     01 WS-PERIODS-IN          PIC 9(3).\n- Declares WS-PERIODS-IN to hold the number of periods (years) entered by the user; it can hold up to 3 digits (example: 010 or 100).\n\n9.     \n- (Blank line for readability.)\n\n10.     01 WS-PRINCIPAL           PIC S9(7)V99 COMP-3.\n- Declares WS-PRINCIPAL as a numeric internal variable for calculations. It matches the principal format (7 digits + 2 decimals) and can be negative (S) though the program expects positive money. COMP-3 means it's stored in a compact format suitable for arithmetic.\n\n11.     01 WS-RATE                PIC S9(2)V999 COMP-3.\n- Declares WS-RATE as the numeric form of the interest rate for calculations. It matches the rate format and is stored for arithmetic.\n\n12.     01 WS-PERIODS             PIC S9(3)    COMP-3.\n- Declares WS-PERIODS as the numeric count of years for the loop. Stored in a compact numeric format.\n\n13.     01 WS-FUTURE-VALUE        PIC S9(9)V99 COMP-3.\n- Declares WS-FUTURE-VALUE to hold the computed future value. It allows up to 9 digits before the decimal and 2 after, and is stored for calculations.\n\n14.     01 WS-COUNTER             PIC S9(3)    COMP-3.\n- Declares WS-COUNTER to be used as a loop counter. It can count up to 3 digits and is stored for arithmetic.\n\n15.\n- (Blank line for readability.)\n\n16.     01 WS-DISPLAY-PRINCIPAL   PIC $$,$$$,$$9.99.\n- Declares WS-DISPLAY-PRINCIPAL as a variable formatted for showing the principal on the screen with dollar sign, commas, and two decimals (for example: $10,000.00).\n\n17.     01 WS-DISPLAY-FUTURE-VAL  PIC $$,$$$,$$$,$$9.99.\n- Declares WS-DISPLAY-FUTURE-VAL as a variable formatted for showing the future value with dollar sign, commas, and two decimals (for example: $12,345,678.90).\n\n18.\n- (Blank line for readability.)\n\n19. PROCEDURE DIVISION.\n- Begins the section where the actual steps (the program's actions) are written.\n\n20. MAIN-LOGIC.\n- A named paragraph or start label for the main sequence of actions. It groups the steps that follow.\n\n21.     DISPLAY \"Enter Principal Amount (e.g., 10000.00): \" WITH NO ADVANCING.\n- Shows the message asking the user to type the starting money amount. WITH NO ADVANCING keeps the cursor on the same line so the user types right after the prompt.\n\n22.     ACCEPT WS-PRINCIPAL-IN.\n- Reads what the user types and places it into WS-PRINCIPAL-IN.\n\n23.     DISPLAY \"Enter Annual Interest Rate (e.g., 5.25 for 5.25%): \" WITH NO ADVANCING.\n- Shows the message asking for the annual interest rate. Again, it stays on the same line for input.\n\n24.     ACCEPT WS-RATE-IN.\n- Reads the user's typed interest rate and saves it in WS-RATE-IN.\n\n25.     DISPLAY \"Enter Number of Periods (Years): \" WITH NO ADVANCING.\n- Shows the message asking how many years (periods) to calculate. Cursor stays on the same line.\n\n26.     ACCEPT WS-PERIODS-IN.\n- Reads the user's typed number of periods and saves it in WS-PERIODS-IN.\n\n27.\n- (Blank line.)\n\n28.     MOVE WS-PRINCIPAL-IN TO WS-PRINCIPAL.\n- Copies the principal value the user typed (the input form) into the internal numeric principal variable used for calculations.\n\n29.     MOVE WS-RATE-IN      TO WS-RATE.\n- Copies the input interest rate into the internal numeric rate variable.\n\n30.     MOVE WS-PERIODS-IN   TO WS-PERIODS.\n- Copies the input number of periods into the internal numeric periods variable.\n\n31.\n- (Blank line.)\n\n32.     MOVE WS-PRINCIPAL    TO WS-FUTURE-VALUE.\n- Sets the initial future value equal to the principal. This starts the calculation: future value begins as the principal amount.\n\n33.\n- (Blank line.)\n\n34.     PERFORM VARYING WS-COUNTER FROM 1 BY 1\n- Begins a loop. It sets WS-COUNTER to 1 and will increase it by 1 each time through the loop.\n\n35.         UNTIL WS-COUNTER > WS-PERIODS\n- The loop keeps repeating until WS-COUNTER becomes larger than WS-PERIODS. In other words, repeat once for each period (year).\n\n36.         COMPUTE WS-FUTURE-VALUE = WS-FUTURE-VALUE * (1 + (WS-RATE / 100))\n- On each loop pass, update WS-FUTURE-VALUE by multiplying it by (1 + rate/100). This applies one year of interest to the current value.\n\n37.     END-PERFORM.\n- Ends the loop. Control continues after this when the loop condition is met.\n\n38.\n- (Blank line.)\n\n39.     MOVE WS-PRINCIPAL    TO WS-DISPLAY-PRINCIPAL.\n- Copies the internal principal number into the display-formatted variable so it will print with dollar sign and commas.\n\n40.     MOVE WS-FUTURE-VALUE TO WS-DISPLAY-FUTURE-VAL.\n- Copies the computed future value into the display-formatted variable so it will print nicely.\n\n41.     \n- (Blank line.)\n\n42.     DISPLAY \"Initial Principal: \" WS-DISPLAY-PRINCIPAL.\n- Shows the label \"Initial Principal:\" and the formatted principal amount on the screen.\n\n43.     DISPLAY \"Future Value:    \" WS-DISPLAY-FUTURE-VAL.\n- Shows the label \"Future Value:\" and the formatted future value on the screen.\n\n44.     \n- (Blank line.)\n\n45.     STOP RUN.\n- Ends the program and exits.\n\nOverall logic of the program (simple summary)\n- The program asks the user for three things: starting money (principal), an annual interest rate, and how many years to apply that rate.\n- It converts the typed inputs into numbers for calculation.\n- It starts the future value equal to the principal.\n- Then it repeats a simple step for each year: multiply the current value by (1 + rate/100). That applies one year's interest each time.\n- After repeating for the requested number of years, it formats the initial principal and the final future value with dollar signs and commas, then displays both.\n- Finally, it stops.\n\nIn one sentence: it reads principal, rate, and years, then calculates and prints how much the money grows with interest compounded once per period (year) for that many years."
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "AI Agent - Generate Prompt": [
+      {
+        "json": {
+          "output": "I don't see the program logic — you left \"<English explanation here>\". I can’t convert anything until you provide the actual logic to implement.\n\nPlease paste the English explanation (the program behavior) and, if relevant, answer these quick clarifying questions so I produce exactly what you want:\n\nRequired\n- The full English description of the algorithm/logic (steps, conditions, loops, calculations).\n- Expected inputs (types, ranges) and outputs (types, format).\n- Any sample input(s) and expected output(s).\n\nOptional but helpful\n- How should the program be structured?\n  - Single function that returns a value, or\n  - Command-line program that reads/writes STDIN/STDOUT, or\n  - Class with methods (especially for Java)?\n- Error handling behavior for invalid inputs (raise exception, return sentinel, print error and exit).\n- Performance constraints (e.g., needs to handle up to N = 10^6).\n- Language versions: Python 3.8+? Java 8 / Java 11 / Java 17?\n- Include unit tests or just the implementation?\n- Any particular style preferences (type hints in Python, use of streams in Java 8+, etc.)?\n\nIf you want, I can assume sensible defaults:\n- Python: function with clear name, type hints, docstring, basic input validation; plus a small if __name__ == \"__main__\": demo using sample input.\n- Java: public class with a static method implementing the logic and a main method showing example usage; Java 11 compatible.\n\nOnce you paste the English explanation (and optionally answer the clarifying questions), I’ll return the Python code first, then the Java code, with meaningful variable names and comments."
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "AI Agent - Claude Convert": [
+      {
+        "json": {
+          "output": {
+            "python_code": "#!/usr/bin/env python3\n\"\"\"\nPlaceholder converter helper\n\nThis Python program is intentionally minimal: it runs when no program\nlogic was provided in the user's request. It prints a clear error message\nand exits with a non-zero status code so the user knows they must supply\nthe source logic to be converted.\n\nWhen the actual program logic is provided, I will convert it to both\nPython and Java following the requirements you specified.\n\"\"\"\n\nimport sys\n\ndef print_missing_logic_message_and_exit() -> None:\n    \"\"\"Print a helpful error message explaining what is missing and exit.\n\n    This function centralizes the message so the program can be extended\n    later to check for piped/stdin input or file arguments.\n    \"\"\"\n    message_lines = [\n        \"Error: No program logic provided.\",\n        \"\",\n        \"Please paste the source program logic you want converted into Python and Java.\",\n        \"Be sure to include any sample inputs/outputs or special cases if relevant.\",\n        \"\",\n        \"Example: Attach the original algorithm steps, pseudo-code, or source code.\",\n    ]\n\n    # Print message to stderr so callers can differentiate error output\n    print(\"\\n\".join(message_lines), file=sys.stderr)\n\n    # Exit with non-zero code to indicate failure / missing input\n    sys.exit(1)\n\n\ndef main() -> None:\n    # Basic validation placeholder: currently we only detect missing logic\n    # and instruct the user how to proceed.\n    print_missing_logic_message_and_exit()\n\n\nif __name__ == \"__main__\":\n    main()\n",
+            "java_code": "/*\nPlaceholder converter helper\n\nThis Java program is intentionally minimal: it runs when no program\nlogic was provided in the user's request. It prints a clear error message\nand exits with a non-zero status code so the user knows they must supply\nthe source logic to be converted.\n\nWhen the actual program logic is provided, I will convert it to both\nPython and Java following the requirements you specified.\n*/\n\npublic class ConverterPrompt {\n\n    /**\n     * Prints an explanatory error message to stderr and exits the JVM with\n     * a non-zero exit code to signal that the required input is missing.\n     */\n    private static void printMissingLogicMessageAndExit() {\n        String[] messageLines = new String[] {\n            \"Error: No program logic provided.\",\n            \"\",\n            \"Please paste the source program logic you want converted into Python and Java.\",\n            \"Be sure to include any sample inputs/outputs or special cases if relevant.\",\n            \"\",\n            \"Example: Attach the original algorithm steps, pseudo-code, or source code.\"\n        };\n\n        // Print message to standard error so it is clearly an error/notification\n        for (String line : messageLines) {\n            System.err.println(line);\n        }\n\n        // Exit with non-zero status to indicate the request cannot be fulfilled\n        System.exit(1);\n    }\n\n    public static void main(String[] args) {\n        // Basic validation placeholder: currently we only detect missing logic\n        // and instruct the user how to proceed.\n        printMissingLogicMessageAndExit();\n    }\n}\n"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Prepare Java File": [
+      {
+        "json": {
+          "output": {
+            "java_code": "/*\nPlaceholder converter helper\n\nThis Java program is intentionally minimal: it runs when no program\nlogic was provided in the user's request. It prints a clear error message\nand exits with a non-zero status code so the user knows they must supply\nthe source logic to be converted.\n\nWhen the actual program logic is provided, I will convert it to both\nPython and Java following the requirements you specified.\n*/\n\npublic class ConverterPrompt {\n\n    /**\n     * Prints an explanatory error message to stderr and exits the JVM with\n     * a non-zero exit code to signal that the required input is missing.\n     */\n    private static void printMissingLogicMessageAndExit() {\n        String[] messageLines = new String[] {\n            \"Error: No program logic provided.\",\n            \"\",\n            \"Please paste the source program logic you want converted into Python and Java.\",\n            \"Be sure to include any sample inputs/outputs or special cases if relevant.\",\n            \"\",\n            \"Example: Attach the original algorithm steps, pseudo-code, or source code.\"\n        };\n\n        // Print message to standard error so it is clearly an error/notification\n        for (String line : messageLines) {\n            System.err.println(line);\n        }\n\n        // Exit with non-zero status to indicate the request cannot be fulfilled\n        System.exit(1);\n    }\n\n    public static void main(String[] args) {\n        // Basic validation placeholder: currently we only detect missing logic\n        // and instruct the user how to proceed.\n        printMissingLogicMessageAndExit();\n    }\n}\n"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Prepare Python File": [
+      {
+        "json": {
+          "output": {
+            "python_code": "#!/usr/bin/env python3\n\"\"\"\nPlaceholder converter helper\n\nThis Python program is intentionally minimal: it runs when no program\nlogic was provided in the user's request. It prints a clear error message\nand exits with a non-zero status code so the user knows they must supply\nthe source logic to be converted.\n\nWhen the actual program logic is provided, I will convert it to both\nPython and Java following the requirements you specified.\n\"\"\"\n\nimport sys\n\ndef print_missing_logic_message_and_exit() -> None:\n    \"\"\"Print a helpful error message explaining what is missing and exit.\n\n    This function centralizes the message so the program can be extended\n    later to check for piped/stdin input or file arguments.\n    \"\"\"\n    message_lines = [\n        \"Error: No program logic provided.\",\n        \"\",\n        \"Please paste the source program logic you want converted into Python and Java.\",\n        \"Be sure to include any sample inputs/outputs or special cases if relevant.\",\n        \"\",\n        \"Example: Attach the original algorithm steps, pseudo-code, or source code.\",\n    ]\n\n    # Print message to stderr so callers can differentiate error output\n    print(\"\\n\".join(message_lines), file=sys.stderr)\n\n    # Exit with non-zero code to indicate failure / missing input\n    sys.exit(1)\n\n\ndef main() -> None:\n    # Basic validation placeholder: currently we only detect missing logic\n    # and instruct the user how to proceed.\n    print_missing_logic_message_and_exit()\n\n\nif __name__ == \"__main__\":\n    main()\n"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "GitHub Push Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "Fetch File Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch File Content": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Explain Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Model - Explain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Explain Code",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Explain Code": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Generate Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Model - Prompt": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Generate Prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Generate Prompt": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Claude Convert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent - Claude Convert",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Claude Convert": {
+      "main": [
+        [
+          {
+            "node": "Prepare Python File",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Java File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Python File": {
+      "main": [
+        [
+          {
+            "node": "Create file from text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Java File": {
+      "main": [
+        [
+          {
+            "node": "Create file from text1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Claude Convert",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "caa0118e-fccc-4efc-b270-c324d59b2436",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ad24e9c67d08782b90d10c2b484a70d9ae8c86dd48d743a3fc149c2a11eebf92"
+  },
+  "id": "f1TKATeBbvtOnWLWXwkrk",
+  "tags": []
+}
